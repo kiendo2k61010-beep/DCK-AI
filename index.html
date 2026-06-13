@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DCK AI — IC Design · PCB · AI Integration</title>
+  <meta name="description" content="DCK AI — hardware-and-AI engineering. IC circuit design, PCB design & fabrication, and AI training & integration for company websites." />
+  <meta property="og:title" content="DCK AI — IC Design · PCB · AI Integration" />
+  <meta property="og:description" content="Hardware-and-AI engineering: IC design, PCB fabrication, and AI integration." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0a08;
+      --bg-elev: #0f0c09;
+      --panel: #16120d;
+      --panel-2: #1b1510;
+      --fg: #e8e3dc;
+      --fg-dim: #8c857b;
+      --fg-faint: #5d564c;
+      --accent: #ff8a3d;
+      --accent-dim: #c9692c;
+      --accent-glow: rgba(255, 138, 61, 0.2);
+      --border: #2a241c;
+      --border-soft: #1f1a13;
+      --green: #3ddc84;
+      --red: #ff5f56;
+      --yellow: #ffbd2e;
+      --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --maxw: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* faint grid + scanline backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% -10%, var(--accent-glow), transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* orange top accent strip — echoes the inspiration's top bar + the status bar below */
+    .topbar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-dim)); z-index: 60; }
+
+    a { color: inherit; text-decoration: none; }
+
+    .accent { color: var(--accent); }
+    .dim { color: var(--fg-dim); }
+
+    /* ---------- nav ---------- */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10,10,10,0.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    nav {
+      max-width: var(--maxw); margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-weight: 800; letter-spacing: 0.5px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .logo .prompt { color: var(--accent); }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { color: var(--fg-dim); font-size: 13px; transition: color .2s; }
+    .nav-links a:hover { color: var(--fg); }
+    .nav-links a.cta {
+      color: var(--accent); border: 1px solid var(--accent-dim);
+      padding: 7px 16px; border-radius: 6px; transition: all .2s;
+    }
+    .nav-links a.cta:hover { background: var(--accent); color: #0a0a0a; box-shadow: 0 0 20px var(--accent-glow); }
+    .nav-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--fg); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-family: var(--mono); }
+
+    /* amber notice banner — echoes the inspiration's amber warning line */
+    .notice {
+      background: rgba(255, 138, 61, 0.07);
+      border-bottom: 1px solid rgba(255, 138, 61, 0.22);
+      color: var(--accent);
+      font-size: 12.5px; letter-spacing: 0.3px;
+    }
+    .notice .wrap { display: flex; align-items: center; gap: 12px; padding-top: 9px; padding-bottom: 9px; }
+    .notice .tri { color: var(--accent); }
+    .notice b { font-weight: 700; }
+    .notice .sub { color: var(--accent-dim); }
+    @media (max-width: 640px) { .notice .sub { display: none; } }
+
+    /* ---------- terminal window primitive ---------- */
+    .terminal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -30px rgba(0,0,0,0.9);
+    }
+    .term-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 11px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .dot.r { background: var(--red); }
+    .dot.y { background: var(--yellow); }
+    .dot.g { background: var(--green); }
+    .term-title { margin-left: 10px; color: var(--fg-faint); font-size: 12px; letter-spacing: 0.3px; }
+    .term-body { padding: 22px; }
+
+    /* ---------- hero ---------- */
+    .hero { padding: 70px 0 90px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase;
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; margin-bottom: 24px;
+    }
+    .eyebrow .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    h1 {
+      font-size: clamp(30px, 5vw, 52px); line-height: 1.08; font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 22px;
+    }
+    h1 .typed { color: var(--accent); }
+    .cursor { display: inline-block; width: 11px; height: 1em; background: var(--accent); margin-left: 2px; vertical-align: -2px; animation: blink 1.05s steps(1) infinite; }
+    @keyframes blink { 0%,50% { opacity: 1; } 50.01%,100% { opacity: 0; } }
+    .lede { font-family: var(--sans); font-size: 17px; color: var(--fg-dim); max-width: 520px; margin-bottom: 32px; line-height: 1.7; }
+    .btn-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--mono); font-size: 14px; font-weight: 500; padding: 13px 24px;
+      border-radius: 7px; cursor: pointer; transition: all .2s; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 9px;
+    }
+    .btn-primary { background: var(--accent); color: #0a0a0a; font-weight: 700; }
+    .btn-primary:hover { box-shadow: 0 0 28px var(--accent-glow); transform: translateY(-1px); }
+    .btn-ghost { border-color: var(--border); color: var(--fg); }
+    .btn-ghost:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+    /* hero terminal content */
+    .code-line { font-size: 13.5px; line-height: 2; white-space: pre; }
+    .code-line .c { color: var(--fg-faint); }
+    .code-line .k { color: var(--accent); }
+    .code-line .s { color: var(--green); }
+    .code-line .p { color: var(--accent); }
+    .blink-line .cursor { height: 1.1em; }
+    /* ASCII chip banner — echoes the inspiration's mascot, themed as an IC */
+    .ascii { color: var(--accent); font-size: 11px; line-height: 1.18; white-space: pre; margin-bottom: 16px; }
+    .ascii .d { color: var(--accent-dim); }
+
+    /* ---------- full-bleed tmux-style section divider ---------- */
+    .divider {
+      width: 100%;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .divider .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 7px; padding-bottom: 7px; }
+    .divider .l, .divider .r { font-size: 11.5px; letter-spacing: 0.4px; color: var(--fg-faint); display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; }
+    .divider .l .pane { color: var(--fg-dim); }
+    .divider .l .pane b { color: var(--accent); font-weight: 700; }
+    .divider .fill { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--border) 0 4px, transparent 4px 8px); margin: 0 14px; }
+    .divider .idx { color: var(--accent); }
+    @media (max-width: 640px) { .divider .r .meta { display: none; } }
+
+    /* ---------- section scaffolding ---------- */
+    section { padding: 70px 0; position: relative; }
+    .sec-head { margin-bottom: 44px; }
+    .sec-label { font-size: 12px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .sec-label::before { content: "//"; color: var(--fg-faint); }
+    .sec-title { font-size: clamp(24px, 3.5vw, 34px); font-weight: 800; letter-spacing: -0.5px; }
+    .sec-sub { font-family: var(--sans); color: var(--fg-dim); margin-top: 12px; max-width: 560px; font-size: 15.5px; }
+
+    /* ---------- services ---------- */
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .service .term-body { padding: 24px; min-height: 230px; display: flex; flex-direction: column; }
+    .svc-num { color: var(--fg-faint); font-size: 12px; margin-bottom: 14px; }
+    .svc-icon { font-size: 22px; margin-bottom: 16px; }
+    .svc-name { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .svc-desc { font-family: var(--sans); color: var(--fg-dim); font-size: 14.5px; line-height: 1.65; flex: 1; }
+    .svc-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .tag { font-size: 11px; color: var(--fg-dim); border: 1px solid var(--border); border-radius: 4px; padding: 3px 9px; }
+    .service { transition: transform .25s, border-color .25s; }
+    .service:hover { transform: translateY(-4px); }
+    .service:hover .terminal { border-color: var(--accent-dim); }
+
+    /* ---------- approach ---------- */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+    .step { padding: 24px 22px; border-left: 1px solid var(--border); position: relative; }
+    .step:first-child { border-left: none; }
+    .step-no { color: var(--accent); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+    .step-no::before { content: "$ "; color: var(--fg-faint); }
+    .step h3 { font-size: 16px; margin-bottom: 8px; }
+    .step p { font-family: var(--sans); color: var(--fg-dim); font-size: 14px; }
+
+    /* ---------- about / stats ---------- */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .about-text p { font-family: var(--sans); color: var(--fg-dim); margin-bottom: 18px; font-size: 15.5px; line-height: 1.75; }
+    .about-text strong { color: var(--fg); font-weight: 600; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stat { border: 1px solid var(--border); border-radius: 8px; padding: 22px; background: var(--panel); }
+    .stat .num { font-size: 30px; font-weight: 800; color: var(--accent); letter-spacing: -1px; }
+    .stat .lbl { font-family: var(--sans); color: var(--fg-dim); font-size: 13px; margin-top: 6px; }
+
+    /* telemetry heatmap — signature element echoing the inspiration's context-usage grid */
+    .tele-head { font-size: 12px; color: var(--fg-dim); letter-spacing: 0.5px; margin-bottom: 14px; }
+    .tele-head .accent { font-weight: 700; }
+    .heatmap { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; margin-bottom: 16px; }
+    .heatmap .cell { aspect-ratio: 1; border-radius: 2px; background: var(--panel-2); border: 1px solid rgba(255,255,255,0.02); }
+    .heatmap .cell.l1 { background: rgba(255,138,61,0.22); }
+    .heatmap .cell.l2 { background: rgba(255,138,61,0.45); }
+    .heatmap .cell.l3 { background: rgba(255,138,61,0.72); }
+    .heatmap .cell.l4 { background: var(--accent); }
+    .tele-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--fg-faint); }
+    .tele-legend .cell { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+    .tele-rows { margin-top: 4px; }
+    .tele-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-top: 1px solid var(--border-soft); }
+    .tele-row span:first-child { color: var(--fg-dim); }
+    .tele-row .bar { color: var(--accent); letter-spacing: -1px; }
+
+    /* ---------- contact ---------- */
+    .contact-term .term-body { padding: 30px; }
+    .contact-line { font-size: 14px; line-height: 2.1; }
+    .contact-line .p { color: var(--accent); }
+    .contact-line .o { color: var(--fg-dim); }
+    .contact-cta { margin-top: 26px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .contact-cta .mail { color: var(--accent); font-size: 16px; }
+
+    /* ---------- footer ---------- */
+    footer { border-top: 1px solid var(--border-soft); padding: 30px 0; margin-top: 40px; }
+    .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; color: var(--fg-faint); font-size: 12.5px; }
+    .foot a { color: var(--fg-dim); transition: color .2s; }
+    .foot a:hover { color: var(--accent); }
+
+    /* ---------- status bar (tmux/vim vibe) ---------- */
+    .statusbar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--accent); color: #0a0a0a;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px;
+      padding: 5px 16px;
+    }
+    .statusbar .seg { display: flex; align-items: center; gap: 16px; }
+    .statusbar .mode { background: #0a0a0a; color: var(--accent); padding: 2px 9px; border-radius: 3px; }
+    @media (max-width: 640px) { .statusbar .hide-sm { display: none; } }
+
+    /* ---------- scroll reveal ---------- */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .08s; }
+    .reveal.d2 { transition-delay: .16s; }
+    .reveal.d3 { transition-delay: .24s; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .cursor, .pulse { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 30px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .step { border-left: none; border-top: 1px solid var(--border); padding-top: 22px; }
+      .step:first-child, .step:nth-child(2) { border-top: none; }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 14px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column; gap: 14px; position: absolute; top: 100%; right: 0; left: 0;
+        background: var(--bg-elev); border-bottom: 1px solid var(--border); padding: 20px 24px;
+      }
+      .nav-toggle { display: block; }
+      .steps { grid-template-columns: 1fr; }
+      .step, .step:nth-child(2) { border-top: 1px solid var(--border); }
+      .step:first-child { border-top: none; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .hero { padding: 44px 0 70px; }
+      section { padding: 54px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <!-- NAV -->
+  <header>
+    <nav>
+      <a class="logo" href="#top"><span class="prompt">▮</span> DCK<span class="accent">_</span>AI</a>
+      <div class="nav-links" id="navLinks">
+        <a href="#services">services</a>
+        <a href="#approach">approach</a>
+        <a href="#about">about</a>
+        <a class="cta" href="#contact">$ start_project</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">≡</button>
+    </nav>
+  </header>
+
+  <!-- amber notice banner -->
+  <div class="notice">
+    <div class="wrap">
+      <span class="tri">▲</span>
+      <span><b>NOTICE</b> — DCK AI is taking on new IC / PCB / AI projects for Q3 2026.</span>
+      <span class="sub">$ ./book_slot --limited</span>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero wrap">
+      <div class="hero-grid">
+        <div class="reveal in">
+          <span class="eyebrow"><span class="pulse"></span> hardware × ai engineering</span>
+          <h1>We design <span class="typed" id="typed">silicon</span><span class="cursor"></span><br />and make AI work for it.</h1>
+          <p class="lede">DCK AI is an engineering studio building from the chip up — IC circuit design, PCB fabrication, and AI integration that ships on real company websites.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#contact">$ start_project →</a>
+            <a class="btn btn-ghost" href="#services">view services</a>
+          </div>
+        </div>
+        <div class="reveal d1 in">
+          <div class="terminal">
+            <div class="term-bar">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+              <span class="term-title">~/dck-ai/stack — zsh</span>
+            </div>
+            <div class="term-body">
+<div class="ascii"><span class="d">  ║ ║ ║ ║ ║ ║</span>
+┌─╨─╨─╨─╨─╨─╨─┐
+│  DCK · AI   │
+│  hw <span class="d">×</span> ai    │
+└─╥─╥─╥─╥─╥─╥─┘
+<span class="d">  ║ ║ ║ ║ ║ ║</span></div>
+<div class="code-line"><span class="p">dck@ai</span> <span class="c">~</span> $ <span class="k">whoami</span></div>
+<div class="code-line"><span class="s">> hardware + AI engineering team</span></div>
+<div class="code-line"> </div>
+<div class="code-line"><span class="p">dck@ai</span> <span class="c">~</span> $ <span class="k">ls</span> ./capabilities</div>
+<div class="code-line"><span class="c">drwx</span>  ic_design/      <span class="s">chip-level</span></div>
+<div class="code-line"><span class="c">drwx</span>  pcb_fab/        <span class="s">design + build</span></div>
+<div class="code-line"><span class="c">drwx</span>  ai_integration/ <span class="s">web-ready</span></div>
+<div class="code-line"> </div>
+<div class="code-line"><span class="p">dck@ai</span> <span class="c">~</span> $ <span class="k">cat</span> ./status</div>
+<div class="code-line"><span class="s">● online</span> <span class="c">·</span> projects: <span class="p">open</span> <span class="c">·</span> response &lt; 24h</div>
+<div class="code-line"> </div>
+<div class="code-line blink-line"><span class="p">dck@ai</span> <span class="c">~</span> $ <span class="cursor"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- divider -->
+    <div class="divider"><div class="wrap"><span class="l"><span class="pane">● <b>1</b>:~/dck-ai/services</span></span><span class="fill"></span><span class="r"><span class="meta">pane 1/4</span> <span class="idx">█ 25%</span></span></div></div>
+
+    <!-- SERVICES -->
+    <section id="services" class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-label">services</div>
+        <h2 class="sec-title">Three disciplines, one stack.</h2>
+        <p class="sec-sub">From the transistor to the browser. We own the full path between hardware and the AI that runs on top of it.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service reveal d1">
+          <div class="terminal">
+            <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">~/services/ic_design</span></div>
+            <div class="term-body">
+              <div class="svc-num">01</div>
+              <div class="svc-icon">▦</div>
+              <div class="svc-name">IC Circuit Design</div>
+              <p class="svc-desc">Integrated circuit and chip-level design — schematic capture, simulation, and layout for custom silicon built to spec.</p>
+              <div class="svc-tags"><span class="tag">analog</span><span class="tag">digital</span><span class="tag">layout</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="service reveal d2">
+          <div class="terminal">
+            <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">~/services/pcb_fab</span></div>
+            <div class="term-body">
+              <div class="svc-num">02</div>
+              <div class="svc-icon">⊞</div>
+              <div class="svc-name">PCB Design & Fabrication</div>
+              <p class="svc-desc">Printed circuit board design through to production — multi-layer routing, signal integrity, and manufacturing-ready output.</p>
+              <div class="svc-tags"><span class="tag">multi-layer</span><span class="tag">routing</span><span class="tag">fab</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="service reveal d3">
+          <div class="terminal">
+            <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">~/services/ai_integration</span></div>
+            <div class="term-body">
+              <div class="svc-num">03</div>
+              <div class="svc-icon">⌬</div>
+              <div class="svc-name">AI Training & Integration</div>
+              <p class="svc-desc">We help companies train and integrate AI directly into their websites — from model setup to a production-ready experience.</p>
+              <div class="svc-tags"><span class="tag">training</span><span class="tag">web</span><span class="tag">deploy</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- divider -->
+    <div class="divider"><div class="wrap"><span class="l"><span class="pane">● <b>2</b>:~/dck-ai/approach</span></span><span class="fill"></span><span class="r"><span class="meta">pane 2/4</span> <span class="idx">██ 50%</span></span></div></div>
+
+    <!-- APPROACH -->
+    <section id="approach" class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-label">approach</div>
+        <h2 class="sec-title">How we ship.</h2>
+        <p class="sec-sub">A direct, engineer-led process. No layers of account managers between you and the people building your hardware.</p>
+      </div>
+      <div class="terminal reveal d1">
+        <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">~/dck-ai/process — make build</span></div>
+        <div class="steps">
+          <div class="step"><div class="step-no">scope</div><h3>Define</h3><p>We map requirements, constraints, and targets before a single trace is drawn.</p></div>
+          <div class="step"><div class="step-no">design</div><h3>Engineer</h3><p>Schematics, layout, and models — iterated with simulation at every stage.</p></div>
+          <div class="step"><div class="step-no">build</div><h3>Prototype</h3><p>Fabricate, assemble, and validate against the spec on real hardware.</p></div>
+          <div class="step"><div class="step-no">ship</div><h3>Deliver</h3><p>Production-ready output, plus AI integration where it adds real value.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- divider -->
+    <div class="divider"><div class="wrap"><span class="l"><span class="pane">● <b>3</b>:~/dck-ai/about</span></span><span class="fill"></span><span class="r"><span class="meta">pane 3/4</span> <span class="idx">███ 75%</span></span></div></div>
+
+    <!-- ABOUT -->
+    <section id="about" class="wrap">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <div class="sec-label">about</div>
+          <h2 class="sec-title" style="margin-bottom:20px;">Engineers, end to end.</h2>
+          <p>DCK AI sits where <strong>hardware engineering</strong> meets <strong>applied AI</strong>. We design integrated circuits, build the boards they live on, and bring intelligent features to the web — without handing off between disconnected vendors.</p>
+          <p>That full-stack reach means fewer gaps, tighter feedback loops, and hardware that's designed with its software future in mind from day one.</p>
+        </div>
+        <div class="reveal d1">
+          <div class="terminal" style="margin-bottom:14px;">
+            <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">~/dck-ai/telemetry — live</span></div>
+            <div class="term-body">
+              <div class="tele-head">CAPACITY <span class="accent">/</span> FOCUS — discipline load, last 90d</div>
+              <div class="heatmap" id="heatmap"></div>
+              <div class="tele-legend"><span>less</span><i class="cell"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i><span>more</span></div>
+              <div class="tele-rows">
+                <div class="tele-row"><span>ic_design</span><span class="bar">██████░░ 72%</span></div>
+                <div class="tele-row"><span>pcb_fab</span><span class="bar">█████░░░ 64%</span></div>
+                <div class="tele-row"><span>ai_integration</span><span class="bar">███████░ 88%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="num">IC</div><div class="lbl">Chip-level circuit design</div></div>
+            <div class="stat"><div class="num">PCB</div><div class="lbl">Design through fabrication</div></div>
+            <div class="stat"><div class="num">AI</div><div class="lbl">Trained &amp; web-integrated</div></div>
+            <div class="stat"><div class="num">1:1</div><div class="lbl">Direct engineer access</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- divider -->
+    <div class="divider"><div class="wrap"><span class="l"><span class="pane">● <b>4</b>:~/dck-ai/contact</span></span><span class="fill"></span><span class="r"><span class="meta">pane 4/4</span> <span class="idx">████ 100%</span></span></div></div>
+
+    <!-- CONTACT -->
+    <section id="contact" class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-label">contact</div>
+        <h2 class="sec-title">Start a project.</h2>
+      </div>
+      <div class="terminal contact-term reveal d1">
+        <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title">~/dck-ai/contact — new request</span></div>
+        <div class="term-body">
+          <div class="contact-line"><span class="p">dck@ai</span> <span class="o">~</span> $ ./new_project --type <span class="accent">ic|pcb|ai</span></div>
+          <div class="contact-line o">> Tell us what you're building. We'll reply with next steps.</div>
+          <div class="contact-cta">
+            <a class="mail" href="mailto:hello@dck-ai.com">hello@dck-ai.com</a>
+            <a class="btn btn-primary" href="mailto:hello@dck-ai.com">$ send_brief →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>© 2026 DCK AI — hardware × ai engineering</div>
+      <div style="display:flex; gap:20px;">
+        <a href="#services">services</a>
+        <a href="#about">about</a>
+        <a href="#contact">contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- tmux/vim-style status bar -->
+  <div class="statusbar">
+    <div class="seg">
+      <span class="mode">NORMAL</span>
+      <span class="hide-sm">~/dck-ai/index.html</span>
+    </div>
+    <div class="seg">
+      <span class="hide-sm">utf-8</span>
+      <span>dck_ai ●</span>
+      <span>100%</span>
+    </div>
+  </div>
+
+  <script>
+    // mobile nav
+    var toggle = document.getElementById('navToggle');
+    var links = document.getElementById('navLinks');
+    toggle.addEventListener('click', function () { links.classList.toggle('open'); });
+    links.addEventListener('click', function (e) { if (e.target.tagName === 'A') links.classList.remove('open'); });
+
+    // scroll reveal
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = document.querySelectorAll('.reveal');
+    if (reduce) {
+      els.forEach(function (el) { el.classList.add('in'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      els.forEach(function (el) { if (!el.classList.contains('in')) io.observe(el); });
+    }
+
+    // telemetry heatmap — deterministic pattern, denser toward recent (right)
+    (function () {
+      var hm = document.getElementById('heatmap');
+      if (!hm) return;
+      var cols = 18, rows = 6, total = cols * rows;
+      for (var i = 0; i < total; i++) {
+        var col = i % cols;
+        var v = (Math.sin(i * 1.7) + Math.cos(i * 0.6) + col / cols * 1.4 + 1.5) / 4; // 0..~1, rising to the right
+        var lvl = v > 0.82 ? 4 : v > 0.62 ? 3 : v > 0.42 ? 2 : v > 0.24 ? 1 : 0;
+        var c = document.createElement('i');
+        c.className = 'cell' + (lvl ? ' l' + lvl : '');
+        hm.appendChild(c);
+      }
+    })();
+
+    // hero typewriter cycling words
+    if (!reduce) {
+      var words = ['silicon', 'circuits', 'boards', 'intelligence'];
+      var typed = document.getElementById('typed');
+      var wi = 0, ci = 0, deleting = false;
+      function tick() {
+        var w = words[wi];
+        if (!deleting) {
+          typed.textContent = w.slice(0, ++ci);
+          if (ci === w.length) { deleting = true; return setTimeout(tick, 1600); }
+        } else {
+          typed.textContent = w.slice(0, --ci);
+          if (ci === 0) { deleting = false; wi = (wi + 1) % words.length; }
+        }
+        setTimeout(tick, deleting ? 55 : 110);
+      }
+      setTimeout(tick, 900);
+    }
+  </script>
+</body>
+</html>
