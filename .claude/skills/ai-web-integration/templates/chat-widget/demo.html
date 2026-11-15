@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat widget demo</title>
+  <style>
+    body { font: 16px/1.6 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #fff; color: #1a1a1a; }
+    @media (prefers-color-scheme: dark) { body { background: #0c0a08; color: #e8e3dc; } }
+    code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Chat widget demo</h1>
+  <p>The button in the bottom-right corner opens the assistant. It calls <code>/api/chat</code> on the
+     chat-backend and answers from the files in <code>chat-backend/knowledge/</code>.</p>
+  <p>Try: "What services do you offer?" or "Bên bạn có thiết kế PCB nhiều lớp không?"</p>
+  <script src="/static/widget.js" data-endpoint="/api/chat" data-title="DCK AI assistant"
+          data-greeting="Xin chào! Hi! Ask me about IC design, PCB or AI integration." defer></script>
+</body>
+</html>
